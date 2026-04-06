@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vocabulary Workshop · Unit 6</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #ffffff; --bg2: #f7f6f3; --bg3: #f0efe8;
+    --text: #1a1a18; --text2: #5f5e5a; --text3: #888780;
+    --border: rgba(0,0,0,0.12); --border2: rgba(0,0,0,0.22);
+    --info-bg: #e6f1fb; --info-text: #185fa5;
+    --ok-bg: #e1f5ee; --ok-border: #1d9e75; --ok-text: #085041;
+    --err-bg: #fcebeb; --err-border: #e24b4a; --err-text: #501313;
+    --radius: 8px; --radius-lg: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1e1e1c; --bg2: #262624; --bg3: #2e2e2b;
+      --text: #e8e6de; --text2: #a8a79f; --text3: #6e6d67;
+      --border: rgba(255,255,255,0.10); --border2: rgba(255,255,255,0.20);
+      --info-bg: #0c447c; --info-text: #b5d4f4;
+      --ok-bg: #08503f; --ok-border: #1d9e75; --ok-text: #9fe1cb;
+      --err-bg: #501313; --err-border: #e24b4a; --err-text: #f7c1c1;
+    }
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg3); color: var(--text); font-size: 16px; line-height: 1.6; }
+  header { background: var(--bg); border-bottom: 0.5px solid var(--border); padding: 1.2rem 2rem; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  header h1 { font-size: 18px; font-weight: 500; }
+  header p { font-size: 13px; color: var(--text2); }
+  .wrap { max-width: 780px; margin: 2rem auto; padding: 0 1.5rem 4rem; }
+  .section { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 1.5rem; }
+  .sec-header { display: flex; align-items: baseline; gap: 10px; margin-bottom: .5rem; padding-bottom: .75rem; border-bottom: 0.5px solid var(--border); }
+  .sec-num { font-size: 12px; font-weight: 500; color: var(--info-text); background: var(--info-bg); padding: 2px 10px; border-radius: 20px; flex-shrink: 0; }
+  .sec-title { font-size: 15px; font-weight: 500; }
+  .instr { font-size: 13px; color: var(--text2); margin: .75rem 0 1rem; line-height: 1.6; }
+  .instr strong { color: var(--text); }
+  .q { font-size: 14px; line-height: 2.4; margin-bottom: .3rem; color: var(--text); }
+  .q-num { font-size: 12px; color: var(--text3); margin-right: 6px; }
+  input[type=text], select {
+    font-size: 14px; border: 0.5px solid var(--border2); border-radius: var(--radius);
+    padding: 4px 10px; background: var(--bg); color: var(--text); outline: none;
+    transition: border-color .2s; font-family: inherit;
+  }
+  input[type=text] { width: 190px; }
+  input[type=text]:focus, select:focus { border-color: var(--info-text); }
+  input.correct, select.correct { border-color: var(--ok-border); background: var(--ok-bg); color: var(--ok-text); }
+  input.wrong, select.wrong { border-color: var(--err-border); background: var(--err-bg); color: var(--err-text); }
+  .feedback { font-size: 12px; margin-left: 6px; }
+  .feedback.no { color: var(--err-text); }
+  .hint { font-size: 12px; color: var(--text3); margin-left: 5px; font-style: italic; }
+  .btn { margin-top: 1.25rem; font-size: 13px; padding: 7px 20px; cursor: pointer; border-radius: var(--radius); border: 0.5px solid var(--border2); background: var(--bg); color: var(--text); font-family: inherit; transition: background .15s; }
+  .btn:hover { background: var(--bg2); }
+  .btn:active { transform: scale(.98); }
+  .score-bar { margin-top: 1rem; padding: .75rem 1rem; border-radius: var(--radius); background: var(--bg2); border: 0.5px solid var(--border); font-size: 14px; color: var(--text2); display: none; }
+  .score-bar.show { display: block; }
+  .score-val { font-weight: 500; color: var(--text); }
+  .chip-bank { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1rem; }
+  .chip { font-size: 13px; padding: 5px 14px; border-radius: 20px; border: 0.5px solid var(--border2); background: var(--bg2); color: var(--text); cursor: pointer; user-select: none; transition: opacity .2s; }
+  .chip:hover { background: var(--bg3); }
+  .chip.used { opacity: .3; pointer-events: none; }
+  .comp-blank { display: inline-block; min-width: 100px; border-bottom: 2px solid var(--border2); padding: 0 6px; font-size: 14px; color: var(--info-text); cursor: pointer; text-align: center; min-height: 22px; vertical-align: middle; border-radius: 0; transition: border-color .2s; }
+  .comp-blank:hover { border-color: var(--info-text); }
+  .comp-blank.correct { color: var(--ok-text); border-color: var(--ok-border); }
+  .comp-blank.wrong { color: var(--err-text); border-color: var(--err-border); }
+  .tr-input { width: 260px; }
+  .total { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem 1.5rem; margin-top: 2rem; display: none; }
+  .total.show { display: block; }
+  .total-label { font-size: 14px; color: var(--text2); margin-bottom: 4px; }
+  .total-big { font-size: 28px; font-weight: 500; color: var(--text); }
+  @media (max-width: 560px) { header { flex-direction: column; gap: 4px; } input[type=text] { width: 150px; } .tr-input { width: 100%; } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Vocabulary Workshop · Unit 6</h1>
+  <p>Careers · Compound nouns (jobs) · Personal qualities · Negative prefixes · Dependent prepositions</p>
+</header>
+
+<div class="wrap">
+
+  <!-- S1 -->
+  <div class="section">
+    <div class="sec-header"><span class="sec-num">1</span><span class="sec-title">Career expressions – complete with the correct verb/phrase</span></div>
+    <p class="instr">Choose the best option: <strong>apply for · take on · turn down · graduate from · supervise · work full-time · take an internship · be appointed</strong></p>
+    <div id="s1-qs"></div>
+    <button class="btn" onclick="check('s1')">Check answers ✓</button>
+    <div class="score-bar" id="s1-score"></div>
+  </div>
+
+  <!-- S2 -->
+  <div class="section">
+    <div class="sec-header"><span class="sec-num">2</span><span class="sec-title">Negative prefixes – un- / im- / dis- / in- / ir-</span></div>
+    <p class="instr">Add the correct negative prefix to form the opposite of each adjective. Type the full word.</p>
+    <div id="s2-qs"></div>
+    <button class="btn" onclick="check('s2')">Check answers ✓</button>
+    <div class="score-bar" id="s2-score"></div>
+  </div>
+
+  <!-- S3 -->
+  <div class="section">
+    <div class="sec-header"><span class="sec-num">3</span><span class="sec-title">Compound nouns – complete the job title</span></div>
+    <p class="instr">Click a word from the box, then click an empty slot to place it. Click a filled slot to remove it.</p>
+    <div class="chip-bank" id="s3-bank"></div>
+    <div id="s3-qs"></div>
+    <button class="btn" onclick="check('s3')">Check answers ✓</button>
+    <div class="score-bar" id="s3-score"></div>
+  </div>
+
+  <!-- S4 -->
+  <div class="section">
+    <div class="sec-header"><span class="sec-num">4</span><span class="sec-title">Personal qualities – choose the best adjective</span></div>
+    <p class="instr">Choose the word that best fits each sentence.</p>
+    <div id="s4-qs"></div>
+    <button class="btn" onclick="check('s4')">Check answers ✓</button>
+    <div class="score-bar" id="s4-score"></div>
+  </div>
+
+  <!-- S5 -->
+  <div class="section">
+    <div class="sec-header"><span class="sec-num">5</span><span class="sec-title">Dependent prepositions</span></div>
+    <p class="instr">Complete each sentence with the correct preposition.</p>
+    <div id="s5-qs"></div>
+    <button class="btn" onclick="check('s5')">Check answers ✓</button>
+    <div class="score-bar" id="s5-score"></div>
+  </div>
+
+  <!-- S6 -->
+  <div class="section">
+    <div class="sec-header"><span class="sec-num">6</span><span class="sec-title">Translation challenge (ES → EN)</span></div>
+    <p class="instr">Translate the underlined expression using vocabulary from this unit.</p>
+    <div id="s6-qs"></div>
+    <button class="btn" onclick="check('s6')">Check answers ✓</button>
+    <div class="score-bar" id="s6-score"></div>
+  </div>
+
+  <div class="total" id="total-block">
+    <p class="total-label">Total score</p>
+    <p class="total-big" id="total-val">—</p>
+  </div>
+
+</div>
+
+<script>
+const s1data = [
+  {pre:"She decided to ",post:" the job offer even though the salary was excellent.",ans:"turn down",opts:["turn down","take on","apply for","be appointed"]},
+  {pre:"After years of hard work, he finally managed to ",post:" a permanent position at the company.",ans:"be appointed",opts:["be appointed","take an internship","graduate from","supervise"]},
+  {pre:"I'm going to ",post:" at the marketing department next summer to gain experience.",ans:"take an internship",opts:["take an internship","turn down","work full-time","apply for"]},
+  {pre:"She prefers to ",post:" rather than part-time because she needs the income.",ans:"work full-time",opts:["work full-time","take on","supervise","graduate from"]},
+  {pre:"The manager had to ",post:" three new members of staff after the expansion.",ans:"take on",opts:["take on","apply for","turn down","be appointed"]},
+  {pre:"You need relevant experience if you want to ",post:" this position successfully.",ans:"apply for",opts:["apply for","graduate from","supervise","take on"]},
+  {pre:"He was asked to ",post:" the junior designers working on the new campaign.",ans:"supervise",opts:["supervise","turn down","apply for","work full-time"]},
+  {pre:"She's about to ",post:" university and is looking for her first job.",ans:"graduate from",opts:["graduate from","take an internship","be appointed","take on"]},
+];
+
+const s2data = [
+  {stem:"decisive",ans:"indecisive"},
+  {stem:"reliable",ans:"unreliable"},
+  {stem:"patient",ans:"impatient"},
+  {stem:"honest",ans:"dishonest"},
+  {stem:"responsible",ans:"irresponsible"},
+  {stem:"organised",ans:"unorganised",alts:["disorganised","disorganized","unorganized"]},
+  {stem:"mature",ans:"immature"},
+  {stem:"replaceable",ans:"irreplaceable"},
+  {stem:"rational",ans:"irrational"},
+  {stem:"precise",ans:"imprecise"},
+];
+
+const s3parts = ["attendant","director","editor","groomer","instructor","pilot","remover","surgeon"];
+const s3data = [
+  {pre:"flight ",ans:"attendant",hint:"works on a plane serving passengers"},
+  {pre:"video ",ans:"editor",hint:"cuts and assembles footage"},
+  {pre:"dog ",ans:"groomer",hint:"washes and styles pets"},
+  {pre:"driving ",ans:"instructor",hint:"teaches people to drive"},
+  {pre:"drone ",ans:"pilot",hint:"operates unmanned aircraft"},
+  {pre:"tattoo ",ans:"remover",hint:"erases ink from skin"},
+  {pre:"brain ",ans:"surgeon",hint:"operates on the nervous system"},
+  {pre:"company ",ans:"director",hint:"leads an organisation"},
+];
+
+const s4data = [
+  {pre:"She never makes rash decisions — she always thinks things through carefully. She is very ",post:".",ans:"decisive",opts:["decisive","impulsive","anxious","assertive"]},
+  {pre:"He finds it hard to stay calm under pressure and often worries excessively. He tends to be ",post:".",ans:"anxious",opts:["anxious","broadminded","diligent","cautious"]},
+  {pre:"She's not afraid to speak her mind and express her opinions confidently. She is very ",post:".",ans:"assertive",opts:["assertive","perceptive","patient","cautious"]},
+  {pre:"He notices small details that most people miss. He is incredibly ",post:".",ans:"perceptive",opts:["perceptive","impulsive","analytical","diligent"]},
+  {pre:"She works hard and never gives up, even when tasks are repetitive. She is extremely ",post:".",ans:"diligent",opts:["diligent","competitive","decisive","anxious"]},
+  {pre:"He acts on instinct without thinking about the consequences first. He can be quite ",post:".",ans:"impulsive",opts:["impulsive","reliable","cautious","broadminded"]},
+  {pre:"She breaks down complex problems step by step before reaching a conclusion. She is very ",post:".",ans:"analytical",opts:["analytical","assertive","patient","sociable"]},
+  {pre:"He is open to different cultures and ways of thinking. He is very ",post:".",ans:"broadminded",opts:["broadminded","clear-headed","competitive","precise"]},
+];
+
+const s5data = [
+  {pre:"She's always been interested ",post:" pursuing a career in fashion.",ans:"in",opts:["in","for","at","of"]},
+  {pre:"He's not very good ",post:" dealing with criticism from his colleagues.",ans:"at",opts:["at","for","with","in"]},
+  {pre:"You need to be aware ",post:" the risks involved before accepting the job.",ans:"of",opts:["of","to","with","for"]},
+  {pre:"She's completely committed ",post:" making the internship a success.",ans:"to",opts:["to","in","at","for"]},
+  {pre:"He's responsible ",post:" training all new members of staff.",ans:"for",opts:["for","with","in","of"]},
+  {pre:"Are you familiar ",post:" the company's dress code policy?",ans:"with",opts:["with","of","to","for"]},
+  {pre:"She was confused ",post:" the difference between a permanent and a fixed-term contract.",ans:"by",opts:["by","with","in","of"]},
+  {pre:"He's very experienced ",post:" handling difficult clients.",ans:"in",opts:["in","at","with","for"]},
+];
+
+const s6data = [
+  {es:"Rechazó la oferta <u>sin pensárselo dos veces</u>, aunque era un trabajo muy bien pagado.",ans:"without thinking twice",alts:["without a second thought"]},
+  {es:"Necesitas <u>solicitar el puesto</u> antes del viernes si quieres que te tengan en cuenta.",ans:"apply for the position",alts:["apply for the job","apply for the post"]},
+  {es:"Un buen líder debe ser <u>resolutivo</u> incluso bajo presión.",ans:"decisive"},
+  {es:"Es fundamental ser <u>de confianza</u> si quieres progresar en esta empresa.",ans:"reliable"},
+  {es:"Hizo unas prácticas <u>no remuneradas</u> durante seis meses antes de conseguir un trabajo fijo.",ans:"unpaid",alts:["an unpaid internship"]},
+  {es:"<u>Ascendieron a</u> María <u>a</u> directora de ventas después de solo dos años.",ans:"was appointed",alts:["appointed","she was appointed"]},
+];
+
+function norm(s){ return s.trim().toLowerCase().replace(/['']/g,"'").replace(/\s+/g,' '); }
+
+function buildS1(){
+  const c=document.getElementById('s1-qs');
+  s1data.forEach((q,i)=>{
+    const d=document.createElement('div'); d.className='q';
+    const opts=q.opts.map(o=>`<option value="${o}">${o}</option>`).join('');
+    d.innerHTML=`<span class="q-num">${i+1}.</span>${q.pre}<select id="s1-${i}"><option value="">—</option>${opts}</select>${q.post}<span class="feedback" id="fb-s1-${i}"></span>`;
+    c.appendChild(d);
+  });
+}
+
+function buildS2(){
+  const c=document.getElementById('s2-qs');
+  s2data.forEach((q,i)=>{
+    const d=document.createElement('div'); d.className='q';
+    d.innerHTML=`<span class="q-num">${i+1}.</span>Opposite of <strong>${q.stem}</strong>: <input type="text" id="s2-${i}" placeholder="prefix + word"><span class="feedback" id="fb-s2-${i}"></span>`;
+    c.appendChild(d);
+  });
+}
+
+let selChip=null;
+function buildS3(){
+  const bank=document.getElementById('s3-bank');
+  const shuffled=[...s3parts].sort(()=>Math.random()-.5);
+  shuffled.forEach(w=>{
+    const ch=document.createElement('span'); ch.className='chip'; ch.textContent=w; ch.dataset.word=w;
+    ch.onclick=function(){
+      if(selChip){ selChip.style.outline=''; }
+      if(selChip===ch){ selChip=null; return; }
+      selChip=ch; ch.style.outline='2px solid #185fa5';
+    };
+    bank.appendChild(ch);
+  });
+  const c=document.getElementById('s3-qs');
+  s3data.forEach((q,i)=>{
+    const d=document.createElement('div');
+    d.style.cssText='font-size:14px;line-height:2.6;margin-bottom:.2rem;display:flex;align-items:center;flex-wrap:wrap;gap:4px;color:var(--text)';
+    d.innerHTML=`<span class="q-num">${i+1}.</span><strong>${q.pre}</strong><span class="comp-blank" id="s3-${i}" data-ans="${q.ans}"></span><span class="hint">${q.hint}</span><span class="feedback" id="fb-s3-${i}"></span>`;
+    c.appendChild(d);
+  });
+  document.querySelectorAll('.comp-blank').forEach(b=>{
+    b.onclick=function(){
+      if(selChip&&!selChip.classList.contains('used')){
+        const prev=b.dataset.filled;
+        if(prev) document.querySelectorAll('#s3-bank .chip').forEach(ch=>{ if(ch.dataset.word===prev) ch.classList.remove('used'); });
+        b.textContent=selChip.dataset.word; b.dataset.filled=selChip.dataset.word;
+        selChip.classList.add('used'); selChip.style.outline=''; selChip=null; b.className='comp-blank';
+      } else if(b.dataset.filled){
+        const w=b.dataset.filled;
+        document.querySelectorAll('#s3-bank .chip').forEach(ch=>{ if(ch.dataset.word===w) ch.classList.remove('used'); });
+        b.textContent=''; delete b.dataset.filled; b.className='comp-blank';
+      }
+    };
+  });
+}
+
+function buildS4(){
+  const c=document.getElementById('s4-qs');
+  s4data.forEach((q,i)=>{
+    const d=document.createElement('div'); d.className='q';
+    const opts=q.opts.map(o=>`<option value="${o}">${o}</option>`).join('');
+    d.innerHTML=`<span class="q-num">${i+1}.</span>${q.pre}<select id="s4-${i}"><option value="">—</option>${opts}</select>${q.post}<span class="feedback" id="fb-s4-${i}"></span>`;
+    c.appendChild(d);
+  });
+}
+
+function buildS5(){
+  const c=document.getElementById('s5-qs');
+  s5data.forEach((q,i)=>{
+    const d=document.createElement('div'); d.className='q';
+    const opts=q.opts.map(o=>`<option value="${o}">${o}</option>`).join('');
+    d.innerHTML=`<span class="q-num">${i+1}.</span>${q.pre}<select id="s5-${i}"><option value="">—</option>${opts}</select>${q.post}<span class="feedback" id="fb-s5-${i}"></span>`;
+    c.appendChild(d);
+  });
+}
+
+function buildS6(){
+  const c=document.getElementById('s6-qs');
+  s6data.forEach((q,i)=>{
+    const d=document.createElement('div'); d.style.marginBottom='.9rem';
+    d.innerHTML=`<div style="font-size:14px;margin-bottom:4px;color:var(--text)"><span class="q-num">${i+1}.</span>${q.es}</div><input type="text" class="tr-input" id="s6-${i}" placeholder="translation…"><span class="feedback" id="fb-s6-${i}"></span>`;
+    c.appendChild(d);
+  });
+}
+
+const scores={};
+function check(sec){
+  let data, correct=0, total=0;
+  if(sec==='s1') data=s1data;
+  else if(sec==='s2') data=s2data;
+  else if(sec==='s3') data=s3data;
+  else if(sec==='s4') data=s4data;
+  else if(sec==='s5') data=s5data;
+  else if(sec==='s6') data=s6data;
+
+  data.forEach((q,i)=>{
+    total++;
+    const fb=document.getElementById('fb-'+sec+'-'+i);
+    if(sec==='s3'){
+      const el=document.getElementById(sec+'-'+i);
+      const v=norm(el.dataset.filled||'');
+      if(v===norm(q.ans)){ correct++; el.classList.add('correct'); el.classList.remove('wrong'); fb.textContent=''; fb.className='feedback'; }
+      else { el.classList.add('wrong'); el.classList.remove('correct'); fb.textContent='→ '+q.ans; fb.className='feedback no'; }
+    } else if(sec==='s2'||sec==='s6'){
+      const el=document.getElementById(sec+'-'+i);
+      const v=norm(el.value);
+      const ok=v===norm(q.ans)||(q.alts&&q.alts.some(a=>v===norm(a)));
+      if(ok){ correct++; el.className='correct'; fb.textContent=''; fb.className='feedback'; }
+      else { el.className='wrong'; fb.textContent='→ '+q.ans; fb.className='feedback no'; }
+    } else {
+      const el=document.getElementById(sec+'-'+i);
+      if(el.value===q.ans){ correct++; el.className='correct'; fb.textContent=''; fb.className='feedback'; }
+      else { el.className='wrong'; fb.textContent='→ '+q.ans; fb.className='feedback no'; }
+    }
+  });
+  scores[sec]={c:correct,t:total};
+  const bar=document.getElementById(sec+'-score');
+  bar.innerHTML=`Score: <span class="score-val">${correct}/${total}</span>`;
+  bar.className='score-bar show';
+  updateTotal();
+}
+
+function updateTotal(){
+  let tc=0,tt=0;
+  Object.values(scores).forEach(s=>{ if(s){ tc+=s.c; tt+=s.t; } });
+  if(tt>0){
+    document.getElementById('total-block').className='total show';
+    document.getElementById('total-val').textContent=tc+' / '+tt;
+  }
+}
+
+buildS1(); buildS2(); buildS3(); buildS4(); buildS5(); buildS6();
+</script>
+</body>
+</html>
